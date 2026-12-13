@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Flame, Star, Clock, Share2, FileSpreadsheet, ChevronDown, ChevronUp, Search, Menu } from 'lucide-react';
+import { Flame, Star, Clock, Share2, FileSpreadsheet, ChevronDown, Search } from 'lucide-react';
 import { useFavoriteTeams } from '../context/FavoriteTeamsContext';
 
 interface HeaderProps {
@@ -9,8 +9,6 @@ interface HeaderProps {
   onQuickExportExcel?: () => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  onToggleMobileMenu?: () => void;
-  activeTabTitle?: string;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -20,8 +18,6 @@ export const Header: React.FC<HeaderProps> = ({
   onQuickExportExcel,
   searchQuery,
   onSearchChange,
-  onToggleMobileMenu,
-  activeTabTitle,
 }) => {
   const { showOnlyFavorites, setShowOnlyFavorites, favoriteTeams } = useFavoriteTeams();
   const [isVisible, setIsVisible] = useState<boolean>(true);
@@ -109,34 +105,21 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Logo & Title */}
             <div className="flex items-center justify-between w-full md:w-auto gap-3">
               <div className="flex items-center gap-2.5 sm:gap-3.5">
-                {onToggleMobileMenu && (
-                  <button
-                    onClick={onToggleMobileMenu}
-                    className="lg:hidden p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 transition-colors shrink-0"
-                    title="Otevřít boční navigaci"
-                  >
-                    <Menu className="w-4 h-4" />
-                  </button>
-                )}
-
-                <div className="relative flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-black border border-red-500/40 shadow-lg shadow-red-950/50 shrink-0">
-                  <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-white animate-pulse" />
-                  <span className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-red-600 text-[8px] sm:text-[9px] font-black text-white">
-                    NHL
-                  </span>
+                <div className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-black border border-red-500/40 shadow-lg shadow-red-950/50 shrink-0">
+                  <Flame className="w-5 h-5 text-white" />
                 </div>
 
                 <div>
                   <div className="flex items-center gap-1.5 sm:gap-2">
-                    <h1 className="text-base sm:text-2xl font-black tracking-tight text-white uppercase italic leading-tight">
-                      NHL Fantasy <span className="text-red-500">Schedule</span> Analyzer
+                    <h1 className="text-base sm:text-xl font-black tracking-tight text-white uppercase italic leading-tight">
+                      NHL Fantasy <span className="text-red-500">Schedule</span>
                     </h1>
                     <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-red-950/80 text-red-400 border border-red-800/60 uppercase">
                       2026/27
                     </span>
                   </div>
                   <p className="text-[11px] sm:text-xs text-zinc-400 leading-tight">
-                    Optimalizace soupisek • Pásmo <span className="text-zinc-300 font-semibold">{timezone.includes('Prague') ? 'SEČ/CET' : timezone}</span>
+                    Rozpis zápasů • Pásmo <span className="text-zinc-300 font-semibold">{timezone.includes('Prague') ? 'Praha (SEČ/SELČ)' : timezone}</span>
                   </p>
                 </div>
               </div>
@@ -205,7 +188,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="bg-transparent text-white font-medium text-xs focus:outline-none cursor-pointer"
                 >
                   <option value="Europe/Prague" className="bg-zinc-900 text-white">
-                    SEČ / CET (Praha)
+                    Praha (SEČ/SELČ)
                   </option>
                   <option value="America/New_York" className="bg-zinc-900 text-white">
                     ET (New York)

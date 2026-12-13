@@ -9,7 +9,7 @@ import {
 import { 
   isGameInUtcWindow, 
   formatGameTimeInTz, 
-  isOffNightInTz, 
+  getNhlGameDateKey,
   DEFAULT_TIMEZONE,
   dayjs
 } from '../lib/dateUtils';
@@ -19,9 +19,24 @@ interface FetchScheduleParams {
   endDate: string;   // YYYY-MM-DD
 }
 
-let staticSchedulePromise: Promise<NHLGame[]> | null = null;
+export interface ScheduleFetchResult {
+  games: NHLGame[];
+  updatedAt: string | null;
+  source: 'api' | 'cached' | 'direct';
+}
 
-async function fetchStaticSchedule(): Promise<NHLGame[]> {
+interface StaticScheduleDataset {
+  games: NHLGame[];
+  updatedAt: string | null;
+}
+
+const NON_COUNTABLE_SCHEDULE_STATES = new Set(['PPD', 'CNCL', 'SUSP']);
+const ALERT_SCHEDULE_STATES = new Set(['PPD', 'CNCL', 'SUSP', 'TBD']);
+const OFF_NIGHT_MAX_SLATE_GAMES = 8;
+
+let staticSchedulePromise: Promise<StaticScheduleDataset> | null = null;
+
+async function fetchStaticSchedule(): Promise<StaticScheduleDataset> {
   if (!staticSchedulePromise) {
     staticSchedulePromise = fetch('/data/nhl-schedule.json')
       .then(async (res) => {
@@ -29,7 +44,10 @@ async function fetchStaticSchedule(): Promise<NHLGame[]> {
           throw new Error(`HTTP ${res.status}`);
         }
         const data = await res.json();
-        return (data.games as NHLGame[]) || [];
+        return {
+          games: (data.games as NHLGame[]) || [],
+          updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null,
+        };
       })
       .catch((err) => {
         staticSchedulePromise = null;
@@ -39,7 +57,46 @@ async function fetchStaticSchedule(): Promise<NHLGame[]> {
   return staticSchedulePromise;
 }
 
-export async function fetchScheduleRange(params: FetchScheduleParams): Promise<NHLGame[]> {
+/**
+ * Counts only regular season NHL games (gameType === 2) that are not postponed/cancelled/suspended.
+ */
+export function isCountableRegularSeasonGame(game: NHLGame): boolean {
+  if (game.gameType !== 2) return false;
+  const schedState = (game.gameScheduleState || 'OK').toUpperCase();
+  if (NON_COUNTABLE_SCHEDULE_STATES.has(schedState)) return false;
+  return Boolean(game.awayTeam?.abbrev && game.homeTeam?.abbrev);
+}
+
+/**
+ * Finds regular-season games in the selected UTC window flagged as PPD, CNCL, SUSP, or TBD.
+ */
+export function getPostponedGamesInWindow(
+  allGames: NHLGame[],
+  startUtcMs: number,
+  endUtcMs: number
+): NHLGame[] {
+  return allGames.filter((game) => {
+    if (game.gameType !== 2) return false;
+    if (!isGameInUtcWindow(game.startTimeUTC, startUtcMs, endUtcMs)) return false;
+    const schedState = (game.gameScheduleState || 'OK').toUpperCase();
+    return ALERT_SCHEDULE_STATES.has(schedState);
+  });
+}
+
+/**
+ * Counts how many countable NHL games occur on each Eastern Time slate date (YYYY-MM-DD).
+ */
+export function buildNhlSlateCounts(games: NHLGame[]): Map<string, number> {
+  const slateCounts = new Map<string, number>();
+  for (const game of games) {
+    if (!isCountableRegularSeasonGame(game)) continue;
+    const dateKey = getNhlGameDateKey(game.startTimeUTC);
+    slateCounts.set(dateKey, (slateCounts.get(dateKey) || 0) + 1);
+  }
+  return slateCounts;
+}
+
+export async function fetchScheduleRange(params: FetchScheduleParams): Promise<ScheduleFetchResult> {
   const { startDate, endDate } = params;
 
   try {
@@ -47,7 +104,11 @@ export async function fetchScheduleRange(params: FetchScheduleParams): Promise<N
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       const data = await res.json();
-      return (data.games as NHLGame[]) || [];
+      return {
+        games: (data.games as NHLGame[]) || [],
+        updatedAt: new Date().toISOString(),
+        source: 'api',
+      };
     }
   } catch (err) {
     console.warn('Backend proxy fetch failed, falling back to cached dataset:', err);
@@ -55,15 +116,19 @@ export async function fetchScheduleRange(params: FetchScheduleParams): Promise<N
 
   // Fallback 1: Pre-synced static NHL season schedule served from same origin
   try {
-    const allStaticGames = await fetchStaticSchedule();
+    const dataset = await fetchStaticSchedule();
     const minMs = dayjs.utc(startDate).subtract(1, 'day').startOf('day').valueOf();
     const maxMs = dayjs.utc(endDate).add(1, 'day').endOf('day').valueOf();
-    const inRange = allStaticGames.filter((g) => {
+    const inRange = dataset.games.filter((g) => {
       const t = new Date(g.startTimeUTC).getTime();
       return t >= minMs && t <= maxMs;
     });
-    if (inRange.length > 0 || allStaticGames.length > 0) {
-      return inRange;
+    if (inRange.length > 0 || dataset.games.length > 0) {
+      return {
+        games: inRange,
+        updatedAt: dataset.updatedAt,
+        source: 'cached',
+      };
     }
   } catch (err) {
     console.warn('Static schedule dataset unavailable, trying direct NHL API:', err);
@@ -102,10 +167,14 @@ export async function fetchScheduleRange(params: FetchScheduleParams): Promise<N
       })
     );
 
-    return Array.from(gamesMap.values());
+    return {
+      games: Array.from(gamesMap.values()),
+      updatedAt: new Date().toISOString(),
+      source: 'direct',
+    };
   } catch (e) {
     console.error('All schedule fetching strategies failed:', e);
-    return [];
+    return { games: [], updatedAt: null, source: 'direct' };
   }
 }
 
@@ -119,8 +188,12 @@ export function aggregateTeamsSchedule(
   endUtcMs: number,
   userTimezone: string = DEFAULT_TIMEZONE
 ): GroupedTeamsByGameCount[] {
-  // 1. Filter games within the exact UTC millisecond window
-  const filteredGames = allGames.filter((game) => 
+  // 1. Keep only countable regular-season games and build NHL slate counts per Eastern Time day
+  const countableGames = allGames.filter(isCountableRegularSeasonGame);
+  const slateCounts = buildNhlSlateCounts(countableGames);
+
+  // Filter games within the exact UTC millisecond window
+  const filteredGames = countableGames.filter((game) =>
     isGameInUtcWindow(game.startTimeUTC, startUtcMs, endUtcMs)
   );
 
@@ -147,7 +220,8 @@ export function aggregateTeamsSchedule(
     if (!awayAbbrev || !homeAbbrev) return;
 
     const timeInfo = formatGameTimeInTz(game.startTimeUTC, userTimezone);
-    const offNight = isOffNightInTz(game.startTimeUTC, userTimezone);
+    const nhlDateKey = getNhlGameDateKey(game.startTimeUTC);
+    const offNight = (slateCounts.get(nhlDateKey) ?? 99) <= OFF_NIGHT_MAX_SLATE_GAMES;
 
     // Away Team
     const awayStats = teamStatsMap.get(awayAbbrev) || {
@@ -216,7 +290,7 @@ export function aggregateTeamsSchedule(
     if (offNight) homeStats.offNightGamesCount += 1;
   });
 
-  // 4. Calculate Back-to-Back (B2B) for each team
+  // 4. Calculate Back-to-Back (B2B) for each team using NHL slate calendar day (America/New_York)
   teamStatsMap.forEach((stats) => {
     // Sort games chronologically
     stats.games.sort((a, b) => 
@@ -226,12 +300,12 @@ export function aggregateTeamsSchedule(
     let b2bMatches = 0;
     for (let i = 0; i < stats.games.length; i++) {
       const curr = stats.games[i];
-      const currDay = dayjs.utc(curr.startTimeUTC).tz(userTimezone).startOf('day');
+      const currDay = dayjs(getNhlGameDateKey(curr.startTimeUTC));
 
       // Check with previous game
       if (i > 0) {
         const prev = stats.games[i - 1];
-        const prevDay = dayjs.utc(prev.startTimeUTC).tz(userTimezone).startOf('day');
+        const prevDay = dayjs(getNhlGameDateKey(prev.startTimeUTC));
         const diffDays = currDay.diff(prevDay, 'day');
         if (diffDays === 1) {
           curr.isBackToBack = true;
@@ -242,7 +316,7 @@ export function aggregateTeamsSchedule(
       // Check with next game
       if (i < stats.games.length - 1) {
         const next = stats.games[i + 1];
-        const nextDay = dayjs.utc(next.startTimeUTC).tz(userTimezone).startOf('day');
+        const nextDay = dayjs(getNhlGameDateKey(next.startTimeUTC));
         const diffDays = nextDay.diff(currDay, 'day');
         if (diffDays === 1) {
           curr.isBackToBack = true;

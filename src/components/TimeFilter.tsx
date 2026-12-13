@@ -1,6 +1,6 @@
 import React from 'react';
-import { Calendar, Clock, RefreshCw, Zap, Info, CheckCircle2 } from 'lucide-react';
-import { dayjs, DEFAULT_TIMEZONE } from '../lib/dateUtils';
+import { Clock, RefreshCw, Zap, CheckCircle2 } from 'lucide-react';
+import { dayjs, getCzechWeekMonday, formatLastUpdated } from '../lib/dateUtils';
 
 interface TimeFilterProps {
   startDatetime: string; // YYYY-MM-DDTHH:mm
@@ -11,6 +11,7 @@ interface TimeFilterProps {
   onRefresh: () => void;
   isLoading: boolean;
   totalFilteredGames: number;
+  lastUpdatedAt?: string | null;
 }
 
 export const TimeFilter: React.FC<TimeFilterProps> = ({
@@ -22,36 +23,30 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
   onRefresh,
   isLoading,
   totalFilteredGames,
+  lastUpdatedAt = null,
 }) => {
   // Preset handlers
   const applyPreset = (preset: string) => {
-    // Current time reference
     const now = dayjs().tz(timezone);
+    const monday = getCzechWeekMonday(now);
 
     switch (preset) {
-      case 'prompt_example': {
-        // Specific requirement example: 1.11.2026 18:00 to 13.12.2026 06:00
-        onStartChange('2026-11-01T18:00');
-        onEndChange('2026-12-13T06:00');
-        break;
-      }
       case 'this_week': {
-        // Monday 00:00 to next Monday 06:00 (standard fantasy hockey matchup window + Sunday night games extending into Mon 06:00)
-        const monday = now.startOf('week').add(1, 'day'); // Monday
+        // Monday 00:00 to next Monday 06:00 (captures Sunday night games extending into Monday morning CET)
         const nextMondayMorning = monday.add(7, 'day').hour(6).minute(0);
-        onStartChange(monday.startOf('day').format('YYYY-MM-DDTHH:mm'));
+        onStartChange(monday.format('YYYY-MM-DDTHH:mm'));
         onEndChange(nextMondayMorning.format('YYYY-MM-DDTHH:mm'));
         break;
       }
       case 'next_week': {
-        const nextMonday = now.startOf('week').add(8, 'day').startOf('day');
+        const nextMonday = monday.add(7, 'day');
         const nextNextMondayMorning = nextMonday.add(7, 'day').hour(6).minute(0);
         onStartChange(nextMonday.format('YYYY-MM-DDTHH:mm'));
         onEndChange(nextNextMondayMorning.format('YYYY-MM-DDTHH:mm'));
         break;
       }
       case 'tonight': {
-        // Tonight 18:00 to tomorrow 06:00 (crucial daily fantasy cutoff!)
+        // Tonight 18:00 to tomorrow 06:00
         const tonight = now.hour(18).minute(0);
         const tomorrowMorning = now.add(1, 'day').hour(6).minute(0);
         onStartChange(tonight.format('YYYY-MM-DDTHH:mm'));
@@ -60,8 +55,8 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
       }
       case 'weekend': {
         // Friday 18:00 to Monday 06:00
-        const friday = now.day(5).hour(18).minute(0);
-        const mondayMorning = friday.add(3, 'day').hour(6).minute(0);
+        const friday = monday.add(4, 'day').hour(18).minute(0);
+        const mondayMorning = monday.add(7, 'day').hour(6).minute(0);
         onStartChange(friday.format('YYYY-MM-DDTHH:mm'));
         onEndChange(mondayMorning.format('YYYY-MM-DDTHH:mm'));
         break;
@@ -76,9 +71,9 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
         onEndChange(now.add(14, 'day').format('YYYY-MM-DDTHH:mm'));
         break;
       }
-      case 'nov_2026': {
-        onStartChange('2026-11-01T00:00');
-        onEndChange('2026-11-30T23:59');
+      case 'next_30_days': {
+        onStartChange(now.format('YYYY-MM-DDTHH:mm'));
+        onEndChange(now.add(30, 'day').format('YYYY-MM-DDTHH:mm'));
         break;
       }
       default:
@@ -93,6 +88,7 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
   const days = Math.floor(diffHours / 24);
   const hours = diffHours % 24;
   const isEndBeforeStart = endDate.isBefore(startDate);
+  const formattedUpdated = formatLastUpdated(lastUpdatedAt, timezone);
 
   return (
     <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 sm:p-5 shadow-2xl relative overflow-hidden">
@@ -111,7 +107,16 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
         </div>
 
         {/* Quick status summary */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {formattedUpdated && (
+            <div
+              className="px-2.5 py-1.5 rounded-lg bg-zinc-900/70 border border-zinc-800 text-[11px] text-zinc-400"
+              title="Čas poslední automatické synchronizace rozpisu z oficiálního NHL API"
+            >
+              Aktualizováno: <span className="text-zinc-200 font-mono font-semibold">{formattedUpdated}</span>
+            </div>
+          )}
+
           <div className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center gap-2 text-xs">
             <span className="text-zinc-400">Délka okna:</span>
             <span className="font-semibold text-white">
@@ -167,8 +172,8 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
               value={endDatetime}
               onChange={(e) => onEndChange(e.target.value)}
               className={`w-full bg-zinc-900 border rounded-lg px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none transition-all shadow-inner ${
-                isEndBeforeStart 
-                  ? 'border-red-500 focus:ring-1 focus:ring-red-500' 
+                isEndBeforeStart
+                  ? 'border-red-500 focus:ring-1 focus:ring-red-500'
                   : 'border-zinc-700/80 focus:border-red-500 focus:ring-1 focus:ring-red-500'
               }`}
             />
@@ -177,7 +182,7 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
             {isEndBeforeStart ? (
               <span className="text-red-400 font-semibold">Chyba: Koncový čas je dříve než počáteční!</span>
             ) : (
-              `Zápasy začínající přesně po tomto čase nebudou započítány.`
+              `Zápasy začínající po tomto čase nebudou započítány.`
             )}
           </p>
         </div>
@@ -189,14 +194,6 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
           <Zap className="w-3.5 h-3.5 text-amber-400" />
           Rychlé volby:
         </span>
-
-        <button
-          onClick={() => applyPreset('prompt_example')}
-          className="px-2.5 py-1 rounded bg-red-950/70 hover:bg-red-900 text-red-200 border border-red-700/60 text-xs font-semibold transition-colors flex items-center gap-1"
-          title="1.11.2026 18:00 - 13.12.2026 06:00 (Požadavek)"
-        >
-          <span>🎯 Příklad: 1.11. – 13.12.</span>
-        </button>
 
         <button
           onClick={() => applyPreset('this_week')}
@@ -217,7 +214,7 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
           className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-xs font-medium transition-colors"
           title="Dnešní noc od 18:00 do 06:00 ráno"
         >
-          Dnešní noc (18h-06h)
+          Dnešní noc (18h–06h)
         </button>
 
         <button
@@ -242,19 +239,19 @@ export const TimeFilter: React.FC<TimeFilterProps> = ({
         </button>
 
         <button
-          onClick={() => applyPreset('nov_2026')}
+          onClick={() => applyPreset('next_30_days')}
           className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-xs font-medium transition-colors"
         >
-          Celý listopad 2026
+          30 dní
         </button>
       </div>
 
-      {/* Timezone logic explanation badge */}
+      {/* Timezone & filtering explanation badge */}
       <div className="mt-3.5 bg-zinc-900/60 border border-zinc-800/80 rounded-lg p-2.5 flex items-start gap-2.5 text-xs text-zinc-400">
         <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
         <div>
-          <span className="text-zinc-200 font-medium">Korektní oříznutí časových pásem: </span>
-          Oficiální NHL zápasy jsou v API uloženy v UTC. Tento systém porovnává přesné časové značky převedené do vašeho pásma ({timezone}). Pokud nastavíte konec na <span className="text-white font-mono font-medium">06:00</span>, ranní zápasy začínající v 07:00 nebudou do součtu započteny.
+          <span className="text-zinc-200 font-medium">Přesné počítání pro {timezone}: </span>
+          UTC časy z NHL API jsou převedeny do zvoleného pásma (včetně přechodu SEČ/SELČ). Při konci v <span className="text-white font-mono font-medium">06:00</span> se ranní zápasy v 07:00 už nezapočítají. Počítány jsou pouze zápasy základní části (<span className="text-zinc-200 font-mono">OK</span>), odložené (<span className="text-zinc-200 font-mono">PPD</span>) jsou automaticky vyloučeny.
         </div>
       </div>
     </div>

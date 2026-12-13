@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { GroupedTeamsByGameCount, NHLGame, NHL_TEAMS } from '../types/nhl';
-import { formatGameTimeInTz, isOffNightInTz, dayjs } from './dateUtils';
+import { formatGameTimeInTz, getNhlGameDateKey } from './dateUtils';
+import { buildNhlSlateCounts, isCountableRegularSeasonGame } from '../services/nhlApi';
 
 interface ExportToExcelParams {
   groupedData: GroupedTeamsByGameCount[];
@@ -140,15 +141,18 @@ export function exportScheduleToExcel({
     'Hostující tým (zkratka)',
     'Hostující tým',
     'Zápas',
-    'Off-Night (Po/St/Pá/Ne)',
+    'Off-Night (≤ 8 záp.)',
     'Aréna / Místo',
     'Čas UTC',
     'NHL Game ID',
   ]);
 
-  // Filter games inside the window and sort chronologically
+  const slateCounts = buildNhlSlateCounts(allGames);
+
+  // Filter countable regular-season games inside the window and sort chronologically
   const windowGames = allGames
     .filter((g) => {
+      if (!isCountableRegularSeasonGame(g)) return false;
       const gMs = new Date(g.startTimeUTC).getTime();
       return gMs >= startUtcMs && gMs <= endUtcMs;
     })
@@ -156,7 +160,7 @@ export function exportScheduleToExcel({
 
   windowGames.forEach((game, idx) => {
     const timeInfo = formatGameTimeInTz(game.startTimeUTC, timezone);
-    const offNight = isOffNightInTz(game.startTimeUTC, timezone);
+    const offNight = (slateCounts.get(getNhlGameDateKey(game.startTimeUTC)) ?? 99) <= 8;
     const homeAbbrev = game.homeTeam?.abbrev || '';
     const awayAbbrev = game.awayTeam?.abbrev || '';
     const homeTeamInfo = NHL_TEAMS[homeAbbrev];

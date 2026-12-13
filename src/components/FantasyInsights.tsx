@@ -82,7 +82,7 @@ export const FantasyInsights: React.FC<FantasyInsightsProps> = ({
             <span>Off-Nights Králové</span>
           </div>
           <p className="text-[11px] text-zinc-400 mb-3">
-            Po, St, Pá, Ne: Hráči nezůstanou na lavičce, ale v základu:
+            Lehké hrací dny NHL (≤ 8 zápasů): hráči se snadno vejdou do sestavy:
           </p>
           <div className="space-y-1.5">
             {topOffNightTeams.map((ts) => (

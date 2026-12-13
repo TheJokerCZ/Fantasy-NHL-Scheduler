@@ -10,6 +10,7 @@ dayjs.extend(isBetween);
 dayjs.extend(customParseFormat);
 
 export const DEFAULT_TIMEZONE = 'Europe/Prague';
+export const NHL_SCHEDULE_TIMEZONE = 'America/New_York';
 
 export const CZECH_DAYS_SHORT = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
 export const CZECH_DAYS_LONG = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
@@ -86,14 +87,37 @@ export function isGameInUtcWindow(
 }
 
 /**
- * Fantasy hockey off-nights:
- * In fantasy hockey (Yahoo, Fantrax, ESPN), Tuesdays, Thursdays and Saturdays have heavy game volumes
- * where fantasy rosters overflow and players sit on the bench.
- * Mondays, Wednesdays, Fridays, and Sundays are "Off-Nights" (low volume), so games on these days
- * are crucial because players almost always fit into the starting fantasy lineup!
+ * Returns the NHL slate calendar date (YYYY-MM-DD) in Eastern Time (America/New_York).
  */
-export function isOffNightInTz(isoUtc: string, tz: string = DEFAULT_TIMEZONE): boolean {
-  const d = dayjs.utc(isoUtc).tz(tz);
+export function getNhlGameDateKey(isoUtc: string): string {
+  return dayjs.utc(isoUtc).tz(NHL_SCHEDULE_TIMEZONE).format('YYYY-MM-DD');
+}
+
+/**
+ * Returns Monday 00:00 of the Czech/ISO week containing `d` (Monday = start of week).
+ */
+export function getCzechWeekMonday(d: dayjs.Dayjs): dayjs.Dayjs {
+  const offset = (d.day() + 6) % 7;
+  return d.subtract(offset, 'day').startOf('day');
+}
+
+/**
+ * Formats an ISO timestamp into DD.MM.YYYY HH:mm in the selected timezone.
+ */
+export function formatLastUpdated(isoUtc: string | null, tz: string = DEFAULT_TIMEZONE): string | null {
+  if (!isoUtc) return null;
+  const parsed = dayjs.utc(isoUtc);
+  if (!parsed.isValid()) return null;
+  return parsed.tz(tz).format('DD.MM.YYYY HH:mm');
+}
+
+/**
+ * Fantasy hockey off-nights fallback (when full-day slate count is unavailable):
+ * Evaluated in NHL Eastern Time (America/New_York) because European night games
+ * shift past midnight and would otherwise invert the day of week.
+ */
+export function isOffNightInTz(isoUtc: string, _tz: string = DEFAULT_TIMEZONE): boolean {
+  const d = dayjs.utc(isoUtc).tz(NHL_SCHEDULE_TIMEZONE);
   const day = d.day(); // 0 is Sunday, 1 is Monday, 3 is Wednesday, 5 is Friday
   return day === 0 || day === 1 || day === 3 || day === 5;
 }

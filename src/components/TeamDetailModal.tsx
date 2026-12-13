@@ -134,7 +134,7 @@ export const TeamDetailModal: React.FC<TeamDetailModalProps> = ({
                   <div>
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
                       <Clock className="w-3 h-3 text-red-500" />
-                      {g.localTimeFormatted} {timezone === 'Europe/Prague' ? 'SEČ' : ''}
+                      {g.localTimeFormatted} {timezone === 'Europe/Prague' ? 'Praha' : ''}
                     </div>
                     <div className="text-[11px] text-zinc-400">
                       {g.localDateFormatted}
@@ -176,7 +176,7 @@ export const TeamDetailModal: React.FC<TeamDetailModalProps> = ({
                   {g.isOffNight && (
                     <span 
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-950/60 text-amber-300 border border-amber-800/50"
-                      title="Off-night zápas (Po, St, Pá, Ne) – skvělé pro fantasy sestavu!"
+                      title="Lehký hrací den NHL (≤ 8 zápasů) – skvělé pro fantasy sestavu!"
                     >
                       <Moon className="w-2.5 h-2.5" />
                       Off-Night
