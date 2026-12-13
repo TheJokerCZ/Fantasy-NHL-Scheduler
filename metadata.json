@@ -1,0 +1,6 @@
+{
+  "name": "NHL Fantasy Schedule Analyzer",
+  "description": "Pokročilý nástroj pro hráče NHL fantasy hokeje pro analýzu rozpisu zápasů, filtrování časových oken v CET a optimalizaci sestav.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
