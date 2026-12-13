@@ -96,6 +96,26 @@ export function buildNhlSlateCounts(games: NHLGame[]): Map<string, number> {
   return slateCounts;
 }
 
+/**
+ * Finds the earliest countable regular-season game starting at or after `nowMs`.
+ */
+export function findNextUpcomingGame(games: NHLGame[], nowMs: number = Date.now()): NHLGame | null {
+  let nearest: NHLGame | null = null;
+  let nearestMs = Infinity;
+
+  for (const game of games) {
+    if (!isCountableRegularSeasonGame(game)) continue;
+    const startMs = new Date(game.startTimeUTC).getTime();
+    if (isNaN(startMs) || startMs < nowMs) continue;
+    if (startMs < nearestMs) {
+      nearestMs = startMs;
+      nearest = game;
+    }
+  }
+
+  return nearest;
+}
+
 export async function fetchScheduleRange(params: FetchScheduleParams): Promise<ScheduleFetchResult> {
   const { startDate, endDate } = params;
 

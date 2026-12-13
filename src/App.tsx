@@ -12,6 +12,7 @@ import {
   aggregateTeamsSchedule,
   isCountableRegularSeasonGame,
   getPostponedGamesInWindow,
+  findNextUpcomingGame,
 } from './services/nhlApi';
 import {
   parseLocalInputToUtcMs,
@@ -44,28 +45,32 @@ function MainDashboard() {
     }
   });
 
-  // State for start and end datetime inputs
-  const [startDatetime, setStartDatetime] = useState<string>(() => {
-    try {
-      return localStorage.getItem('nhl_filter_start') || '2026-12-14T18:00';
-    } catch {
-      return '2026-12-14T18:00';
-    }
-  });
+  // State for start and end datetime inputs (dynamic, anchored to nearest upcoming game on load)
+  const [startDatetime, setStartDatetime] = useState<string>(() =>
+    dayjs().tz(timezone).format('YYYY-MM-DDTHH:mm')
+  );
 
-  const [endDatetime, setEndDatetime] = useState<string>(() => {
-    try {
-      return localStorage.getItem('nhl_filter_end') || '2027-02-06T06:00';
-    } catch {
-      return '2027-02-06T06:00';
-    }
-  });
+  const [endDatetime, setEndDatetime] = useState<string>(() =>
+    dayjs().tz(timezone).add(7, 'day').hour(6).minute(0).format('YYYY-MM-DDTHH:mm')
+  );
+
+  const [hasUserEditedRange, setHasUserEditedRange] = useState<boolean>(false);
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedTeamStats, setSelectedTeamStats] = useState<TeamScheduleStats | null>(null);
   const [isExportOpen, setIsExportOpen] = useState<boolean>(false);
 
-  // Persist settings
+  const handleStartChange = (val: string) => {
+    setHasUserEditedRange(true);
+    setStartDatetime(val);
+  };
+
+  const handleEndChange = (val: string) => {
+    setHasUserEditedRange(true);
+    setEndDatetime(val);
+  };
+
+  // Persist timezone preference
   useEffect(() => {
     try {
       localStorage.setItem('nhl_fantasy_timezone', timezone);
@@ -73,15 +78,6 @@ function MainDashboard() {
       console.error(e);
     }
   }, [timezone]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('nhl_filter_start', startDatetime);
-      localStorage.setItem('nhl_filter_end', endDatetime);
-    } catch (e) {
-      console.error(e);
-    }
-  }, [startDatetime, endDatetime]);
 
   // Compute UTC milliseconds bounds based on user's timezone
   const { startUtcMs, endUtcMs, fetchStartDate, fetchEndDate } = useMemo(() => {
@@ -113,6 +109,18 @@ function MainDashboard() {
   });
 
   const allGames = scheduleResult?.games ?? [];
+
+  // Anchor default window to the nearest upcoming NHL game until the user edits the range
+  useEffect(() => {
+    if (hasUserEditedRange || allGames.length === 0) return;
+    const nextGame = findNextUpcomingGame(allGames);
+    if (!nextGame) return;
+
+    const nextStart = dayjs.utc(nextGame.startTimeUTC).tz(timezone);
+    const nextEnd = nextStart.add(7, 'day').hour(6).minute(0);
+    setStartDatetime(nextStart.format('YYYY-MM-DDTHH:mm'));
+    setEndDatetime(nextEnd.format('YYYY-MM-DDTHH:mm'));
+  }, [allGames, timezone, hasUserEditedRange]);
 
   const countableGames = useMemo(
     () => allGames.filter(isCountableRegularSeasonGame),
@@ -164,8 +172,8 @@ function MainDashboard() {
         <TimeFilter
           startDatetime={startDatetime}
           endDatetime={endDatetime}
-          onStartChange={setStartDatetime}
-          onEndChange={setEndDatetime}
+          onStartChange={handleStartChange}
+          onEndChange={handleEndChange}
           timezone={timezone}
           onRefresh={() => refetch()}
           isLoading={isLoading}
