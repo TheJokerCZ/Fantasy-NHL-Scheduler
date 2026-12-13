@@ -81,13 +81,13 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       {/* Mini floating pill when header is hidden on scroll down, to allow one-tap re-opening */}
       {!isVisible && (
-        <div className="fixed top-2 left-1/2 -translate-x-1/2 z-40 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="fixed top-2.5 left-1/2 -translate-x-1/2 z-40 animate-in fade-in slide-in-from-top-2 duration-200">
           <button
             onClick={() => setIsVisible(true)}
-            className="flex items-center gap-1.5 px-3 py-1 bg-zinc-900/90 hover:bg-zinc-800 text-zinc-300 hover:text-white rounded-full border border-zinc-700/80 shadow-lg backdrop-blur-md text-[11px] font-medium transition-all"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#151a26]/95 hover:bg-[#1e2536] text-slate-200 hover:text-white rounded-full border border-slate-700/80 shadow-lg backdrop-blur-md text-xs font-medium transition-all"
             title="Kliknutím znovu zobrazíte hlavní menu a filtry"
           >
-            <ChevronDown className="w-3.5 h-3.5 text-red-500" />
+            <ChevronDown className="w-3.5 h-3.5 text-red-400" />
             <span>Zobrazit menu & hledání</span>
           </button>
         </div>
@@ -95,32 +95,27 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Main Header with smooth sliding animation */}
       <header
-        className={`border-b border-zinc-800 bg-black/95 backdrop-blur-md sticky top-0 z-30 transition-transform duration-300 ease-in-out ${
-          isVisible ? 'translate-y-0 shadow-lg shadow-black/60' : '-translate-y-full pointer-events-none'
+        className={`border-b border-white/[0.08] bg-[#0b0e14]/90 backdrop-blur-md sticky top-0 z-30 transition-transform duration-300 ease-in-out ${
+          isVisible ? 'translate-y-0 shadow-lg shadow-black/30' : '-translate-y-full pointer-events-none'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-2.5 sm:gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3">
             
             {/* Logo & Title */}
             <div className="flex items-center justify-between w-full md:w-auto gap-3">
-              <div className="flex items-center gap-2.5 sm:gap-3.5">
-                <div className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-black border border-red-500/40 shadow-lg shadow-red-950/50 shrink-0">
-                  <Flame className="w-5 h-5 text-white" />
+              <div className="flex items-center gap-3">
+                <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-red-700 border border-red-400/40 shadow-sm shrink-0">
+                  <Flame className="w-4 h-4 text-white" />
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <h1 className="text-base sm:text-xl font-black tracking-tight text-white uppercase italic leading-tight">
-                      NHL Fantasy <span className="text-red-500">Schedule</span>
-                    </h1>
-                    <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-red-950/80 text-red-400 border border-red-800/60 uppercase">
-                      2026/27
-                    </span>
-                  </div>
-                  <p className="text-[11px] sm:text-xs text-zinc-400 leading-tight">
-                    Rozpis zápasů • Pásmo <span className="text-zinc-300 font-semibold">{timezone.includes('Prague') ? 'Praha (SEČ/SELČ)' : timezone}</span>
-                  </p>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-50 leading-tight">
+                    NHL Fantasy <span className="text-red-400">Schedule</span>
+                  </h1>
+                  <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#151a26] text-slate-300 border border-slate-700/80">
+                    2026/27
+                  </span>
                 </div>
               </div>
 
@@ -128,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
               {onQuickExportExcel && (
                 <button
                   onClick={onQuickExportExcel}
-                  className="md:hidden flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-700/80 hover:bg-emerald-600 text-white border border-emerald-500/50 shadow-sm"
+                  className="md:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition-colors"
                   title="Stáhnout sešit Excel (.xlsx)"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -142,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
               
               {/* Search Team */}
               <div className="relative flex-1 sm:w-48 md:w-52 min-w-[140px]">
-                <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="Hledat tým (BOS, COL)..."
@@ -150,12 +145,13 @@ export const Header: React.FC<HeaderProps> = ({
                   onFocus={() => setIsSearchFocused(true)}
                   onBlur={() => setIsSearchFocused(false)}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="w-full bg-zinc-900/90 text-xs text-white placeholder-zinc-500 rounded-lg pl-8 pr-7 py-1.5 sm:py-2 border border-zinc-700/60 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
+                  className="w-full bg-[#151a26] text-xs text-slate-100 placeholder-slate-400 rounded-lg pl-8 pr-7 py-2 border border-slate-700/80 hover:border-slate-600 focus:outline-none focus:border-red-400 focus:ring-2 focus:ring-red-500/25 transition-all"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => onSearchChange('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs px-1"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1"
+                    aria-label="Vymazat hledání"
                   >
                     ✕
                   </button>
@@ -165,35 +161,38 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Favorite Filter Toggle */}
               <button
                 onClick={() => setShowOnlyFavorites(!showOnlyFavorites)}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-semibold border transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all ${
                   showOnlyFavorites
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-sm shadow-amber-500/20'
-                    : 'bg-zinc-900/80 text-zinc-300 border-zinc-700/60 hover:border-zinc-500'
+                    ? 'bg-amber-500/15 text-amber-200 border-amber-400/50'
+                    : 'bg-[#151a26] text-slate-200 border-slate-700/80 hover:border-slate-500 hover:text-white'
                 }`}
                 title="Zobrazit pouze týmy označené hvězdičkou"
               >
-                <Star className={`w-3.5 h-3.5 ${showOnlyFavorites ? 'fill-amber-400 text-amber-400' : 'text-zinc-400'}`} />
-                <span className="hidden xs:inline">Oblíbené</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-zinc-800 text-zinc-300">
+                <Star className={`w-3.5 h-3.5 ${showOnlyFavorites ? 'fill-amber-400 text-amber-400' : 'text-slate-400'}`} />
+                <span className="hidden sm:inline">Oblíbené</span>
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                  showOnlyFavorites ? 'bg-amber-500/25 text-amber-200' : 'bg-slate-800 text-slate-300'
+                }`}>
                   {favoriteTeams.length}
                 </span>
               </button>
 
               {/* Timezone Switcher */}
-              <div className="flex items-center gap-1 bg-zinc-900/90 border border-zinc-700/60 rounded-lg px-2 py-1 sm:py-1.5 text-xs text-zinc-300">
-                <Clock className="w-3.5 h-3.5 text-red-400 shrink-0" />
+              <div className="flex items-center gap-1.5 bg-[#151a26] border border-slate-700/80 hover:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 transition-colors">
+                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <select
                   value={timezone}
                   onChange={(e) => onTimezoneChange(e.target.value)}
-                  className="bg-transparent text-white font-medium text-xs focus:outline-none cursor-pointer"
+                  className="bg-transparent text-slate-100 font-medium text-xs focus:outline-none cursor-pointer pr-1"
+                  aria-label="Časové pásmo"
                 >
-                  <option value="Europe/Prague" className="bg-zinc-900 text-white">
+                  <option value="Europe/Prague" className="bg-[#151a26] text-slate-100">
                     Praha (SEČ/SELČ)
                   </option>
-                  <option value="America/New_York" className="bg-zinc-900 text-white">
+                  <option value="America/New_York" className="bg-[#151a26] text-slate-100">
                     ET (New York)
                   </option>
-                  <option value="UTC" className="bg-zinc-900 text-white">
+                  <option value="UTC" className="bg-[#151a26] text-slate-100">
                     UTC
                   </option>
                 </select>
@@ -203,7 +202,7 @@ export const Header: React.FC<HeaderProps> = ({
               {onQuickExportExcel && (
                 <button
                   onClick={onQuickExportExcel}
-                  className="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white shadow-md border border-emerald-500/50 transition-colors"
+                  className="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition-colors"
                   title="Stáhnout kompletní rozpis přímo do Excelu (.xlsx)"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -214,7 +213,7 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Export Modal Trigger */}
               <button
                 onClick={onOpenExport}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-md shadow-red-950/40 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-sm transition-colors"
                 title="Otevřít možnosti exportu"
               >
                 <Share2 className="w-3.5 h-3.5" />

@@ -1,10 +1,31 @@
 @import "tailwindcss";
 
 @layer base {
+  :root,
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    background-color: #000000;
-    color: #ffffff;
+    background-color: #0b0e14;
+    color: #f8fafc;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Ensure datetime-local calendar icon is bright and crisp on dark inputs */
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: brightness(0) invert(1);
+    opacity: 0.85;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    transition: opacity 150ms, background-color 150ms;
+  }
+
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.1);
   }
 
   /* Custom sleek dark scrollbar */
@@ -13,13 +34,13 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #09090b;
+    background: #0b0e14;
   }
   ::-webkit-scrollbar-thumb {
-    background: #27272a;
+    background: #334155;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #dc2626;
+    background: #64748b;
   }
 }

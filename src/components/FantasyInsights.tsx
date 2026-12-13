@@ -44,30 +44,30 @@ export const FantasyInsights: React.FC<FantasyInsightsProps> = ({
   const myTotalGames = myStarredStats.reduce((sum, t) => sum + t.gameCount, 0);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       
       {/* Top Volume / Streaming */}
-      <div className="bg-zinc-950 border border-zinc-800/90 rounded-xl p-4 shadow-lg flex flex-col justify-between">
+      <div className="bg-[#121620] border border-white/[0.08] rounded-2xl p-4 shadow-lg flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-400 mb-2">
-            <Flame className="w-4 h-4 text-red-500" />
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-400 mb-1.5">
+            <Flame className="w-4 h-4 text-red-400" />
             <span>Top Zápasový objem</span>
           </div>
-          <p className="text-[11px] text-zinc-400 mb-3">
-            Týmy s nejvyšším počtem startů pro maximalizaci bodů:
+          <p className="text-xs text-slate-400 mb-3 leading-snug">
+            Týmy s nejvyšším počtem startů v okně:
           </p>
           <div className="space-y-1.5">
             {topStreamingTeams.map((ts) => (
               <button
                 key={ts.team.abbrev}
                 onClick={() => onSelectTeam(ts)}
-                className="w-full flex items-center justify-between p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 text-xs transition-colors text-left"
+                className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#1a202e] hover:bg-[#232b3d] border border-slate-700/60 text-xs transition-colors text-left"
               >
                 <div className="flex items-center gap-2">
-                  <img src={ts.team.logo} alt={ts.team.abbrev} className="w-4 h-4 object-contain" />
-                  <span className="font-semibold text-white">{ts.team.city}</span>
+                  <img src={ts.team.logo} alt={ts.team.abbrev} className="w-4 h-4 object-contain drop-shadow-[0_0_2px_rgba(255,255,255,0.2)]" />
+                  <span className="font-semibold text-slate-100">{ts.team.city}</span>
                 </div>
-                <span className="font-mono font-bold text-red-400">{ts.gameCount} záp.</span>
+                <span className="font-mono font-bold text-red-300">{ts.gameCount} záp.</span>
               </button>
             ))}
           </div>
@@ -75,27 +75,27 @@ export const FantasyInsights: React.FC<FantasyInsightsProps> = ({
       </div>
 
       {/* Off-Nights Kings */}
-      <div className="bg-zinc-950 border border-zinc-800/90 rounded-xl p-4 shadow-lg flex flex-col justify-between">
+      <div className="bg-[#121620] border border-white/[0.08] rounded-2xl p-4 shadow-lg flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">
-            <Moon className="w-4 h-4 text-amber-500" />
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+            <Moon className="w-4 h-4 text-amber-400" />
             <span>Off-Nights Králové</span>
           </div>
-          <p className="text-[11px] text-zinc-400 mb-3">
-            Lehké hrací dny NHL (≤ 8 zápasů): hráči se snadno vejdou do sestavy:
+          <p className="text-xs text-slate-400 mb-3 leading-snug">
+            Lehké hrací dny NHL (≤ 8 zápasů):
           </p>
           <div className="space-y-1.5">
             {topOffNightTeams.map((ts) => (
               <button
                 key={ts.team.abbrev}
                 onClick={() => onSelectTeam(ts)}
-                className="w-full flex items-center justify-between p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 text-xs transition-colors text-left"
+                className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#1a202e] hover:bg-[#232b3d] border border-slate-700/60 text-xs transition-colors text-left"
               >
                 <div className="flex items-center gap-2">
-                  <img src={ts.team.logo} alt={ts.team.abbrev} className="w-4 h-4 object-contain" />
-                  <span className="font-semibold text-white">{ts.team.city}</span>
+                  <img src={ts.team.logo} alt={ts.team.abbrev} className="w-4 h-4 object-contain drop-shadow-[0_0_2px_rgba(255,255,255,0.2)]" />
+                  <span className="font-semibold text-slate-100">{ts.team.city}</span>
                 </div>
-                <span className="font-mono font-bold text-amber-400">{ts.offNightGamesCount} ON</span>
+                <span className="font-mono font-bold text-amber-300">{ts.offNightGamesCount} ON</span>
               </button>
             ))}
           </div>
@@ -103,14 +103,14 @@ export const FantasyInsights: React.FC<FantasyInsightsProps> = ({
       </div>
 
       {/* Back to Back Alerts */}
-      <div className="bg-zinc-950 border border-zinc-800/90 rounded-xl p-4 shadow-lg flex flex-col justify-between">
+      <div className="bg-[#121620] border border-white/[0.08] rounded-2xl p-4 shadow-lg flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-400 mb-2">
-            <AlertTriangle className="w-4 h-4 text-orange-500" />
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-300 mb-1.5">
+            <AlertTriangle className="w-4 h-4 text-orange-400" />
             <span>Pozor na B2B (Brankáři)</span>
           </div>
-          <p className="text-[11px] text-zinc-400 mb-3">
-            Dva dny po sobě = vysoká šance nasazení náhradního gólmana:
+          <p className="text-xs text-slate-400 mb-3 leading-snug">
+            Dva dny po sobě = častý start dvojky:
           </p>
           <div className="space-y-1.5">
             {topB2bTeams.length > 0 ? (
@@ -118,55 +118,55 @@ export const FantasyInsights: React.FC<FantasyInsightsProps> = ({
                 <button
                   key={ts.team.abbrev}
                   onClick={() => onSelectTeam(ts)}
-                  className="w-full flex items-center justify-between p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 text-xs transition-colors text-left"
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#1a202e] hover:bg-[#232b3d] border border-slate-700/60 text-xs transition-colors text-left"
                 >
                   <div className="flex items-center gap-2">
-                    <img src={ts.team.logo} alt={ts.team.abbrev} className="w-4 h-4 object-contain" />
-                    <span className="font-semibold text-white">{ts.team.city}</span>
+                    <img src={ts.team.logo} alt={ts.team.abbrev} className="w-4 h-4 object-contain drop-shadow-[0_0_2px_rgba(255,255,255,0.2)]" />
+                    <span className="font-semibold text-slate-100">{ts.team.city}</span>
                   </div>
-                  <span className="font-mono font-bold text-orange-400">{ts.b2bCount} B2B</span>
+                  <span className="font-mono font-bold text-orange-300">{ts.b2bCount} B2B</span>
                 </button>
               ))
             ) : (
-              <p className="text-xs text-zinc-500 italic p-2">V tomto okně nejsou B2B zápasy.</p>
+              <p className="text-xs text-slate-400 italic p-2">V tomto okně nejsou B2B zápasy.</p>
             )}
           </div>
         </div>
       </div>
 
       {/* My Fantasy Roster Summary */}
-      <div className="bg-zinc-950 border border-zinc-800/90 rounded-xl p-4 shadow-lg flex flex-col justify-between">
+      <div className="bg-[#121620] border border-white/[0.08] rounded-2xl p-4 shadow-lg flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">
-            <Star className="w-4 h-4 fill-emerald-500 text-emerald-500" />
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1.5">
+            <Star className="w-4 h-4 fill-emerald-400 text-emerald-400" />
             <span>Moje oblíbené týmy</span>
           </div>
-          <p className="text-[11px] text-zinc-400 mb-3">
-            Souhrn pro vaše sledované týmy a fantasy hráče:
+          <p className="text-xs text-slate-400 mb-3 leading-snug">
+            Souhrn pro vaše sledované týmy:
           </p>
           {myStarredStats.length > 0 ? (
-            <div className="space-y-1.5">
-              <div className="p-2 rounded-lg bg-zinc-900/90 border border-zinc-800 flex items-center justify-between">
-                <span className="text-xs text-zinc-300">Celkem zápasů mých týmů:</span>
-                <span className="text-base font-black text-emerald-400">{myTotalGames}</span>
+            <div className="space-y-2">
+              <div className="px-3 py-2 rounded-xl bg-[#1a202e] border border-slate-700/70 flex items-center justify-between">
+                <span className="text-xs text-slate-300">Celkem zápasů:</span>
+                <span className="text-base font-black text-emerald-300">{myTotalGames}</span>
               </div>
-              <div className="flex flex-wrap gap-1 mt-2">
+              <div className="flex flex-wrap gap-1.5">
                 {myStarredStats.map((ts) => (
                   <button
                     key={ts.team.abbrev}
                     onClick={() => onSelectTeam(ts)}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300"
+                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#1a202e] hover:bg-[#232b3d] border border-slate-700/70 text-[11px] text-slate-200 transition-colors"
                   >
-                    <img src={ts.team.logo} alt={ts.team.abbrev} className="w-3.5 h-3.5 object-contain" />
+                    <img src={ts.team.logo} alt={ts.team.abbrev} className="w-3.5 h-3.5 object-contain drop-shadow-[0_0_2px_rgba(255,255,255,0.2)]" />
                     <span className="font-bold">{ts.team.abbrev}:</span>
-                    <span className="text-white">{ts.gameCount}</span>
+                    <span className="text-white font-semibold">{ts.gameCount}</span>
                   </button>
                 ))}
               </div>
             </div>
           ) : (
-            <p className="text-xs text-zinc-500 p-2">
-              Klikněte na hvězdičku u kteréhokoliv týmu a uvidíte zde souhrn pro vaše hráče.
+            <p className="text-xs text-slate-400 p-2 rounded-xl bg-[#1a202e]/60 border border-slate-800/80">
+              Klikněte na hvězdičku u kteréhokoliv týmu a uvidíte zde souhrn.
             </p>
           )}
         </div>

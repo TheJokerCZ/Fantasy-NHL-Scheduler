@@ -156,7 +156,7 @@ function MainDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col font-sans selection:bg-red-600 selection:text-white">
+    <div className="min-h-screen bg-[#0b0e14] text-slate-50 flex flex-col font-sans selection:bg-red-500 selection:text-white">
       {/* Minimalist App Header */}
       <Header
         timezone={timezone}
@@ -168,7 +168,7 @@ function MainDashboard() {
       />
 
       {/* Main Centered Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         <TimeFilter
           startDatetime={startDatetime}
           endDatetime={endDatetime}
@@ -183,13 +183,13 @@ function MainDashboard() {
 
         {/* Error message banner if API failed */}
         {isError && (
-          <div className="p-4 rounded-xl bg-red-950/60 border border-red-800 text-red-200 text-xs flex items-center justify-between">
+          <div className="p-4 rounded-2xl bg-red-950/60 border border-red-500/40 text-red-100 text-xs flex items-center justify-between gap-4">
             <div>
-              <strong>Chyba při stahování dat:</strong> {(error as any)?.message || 'Nepodařilo se načíst data z NHL API.'}
+              <strong className="text-red-300">Chyba při stahování dat:</strong> {(error as any)?.message || 'Nepodařilo se načíst data z NHL API.'}
             </div>
             <button
               onClick={() => refetch()}
-              className="px-3 py-1 bg-red-700 hover:bg-red-600 rounded text-xs font-bold text-white transition-colors"
+              className="px-3 py-1.5 bg-red-600 hover:bg-red-500 rounded-lg text-xs font-semibold text-white transition-colors shrink-0"
             >
               Zkusit znovu
             </button>
@@ -198,8 +198,8 @@ function MainDashboard() {
 
         {/* Postponed / TBD games notice if NHL has flagged any in this window */}
         {postponedGames.length > 0 && (
-          <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-800/60 text-amber-200 text-xs flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <div className="p-4 rounded-2xl bg-amber-950/40 border border-amber-500/35 text-amber-100 text-xs flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
             <div>
               <strong className="text-amber-300">
                 Upozornění na změny v rozpisu ({postponedGames.length}):
@@ -231,12 +231,12 @@ function MainDashboard() {
         </section>
 
         {/* Fantasy Insights */}
-        <section aria-label="Fantasy doporučení a přehledy">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400">
-              Fantasy Hokejové Přehledy & Strategie
+        <section aria-label="Fantasy doporučení a přehledy" className="pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              Fantasy přehledy & strategie
             </h3>
-            <span className="text-xs text-zinc-500">
+            <span className="text-xs text-slate-400">
               Automaticky vyhodnoceno z aktuálního časového okna
             </span>
           </div>
@@ -248,15 +248,15 @@ function MainDashboard() {
       </main>
 
       {/* Minimalist Footer */}
-      <footer className="border-t border-zinc-900 bg-black/90 py-5 mt-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
+      <footer className="border-t border-white/[0.08] bg-[#0b0e14] py-5 mt-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
             <span>
-              Oficiální data NHL API (<code className="text-zinc-300">api-web.nhle.com</code>) • Automatická kontrola rozpisu každých 6 hodin
+              Oficiální data NHL API (<code className="text-slate-200">api-web.nhle.com</code>) • Automatická kontrola rozpisu každých 6 hodin
             </span>
           </div>
-          <div className="text-center sm:text-right text-zinc-500">
+          <div className="text-center sm:text-right text-slate-400">
             NHL Fantasy Schedule Analyzer
           </div>
         </div>
